@@ -3,3 +3,4 @@
 .env
 support_tickets.csv
 __pycache__/
+text.txt
