@@ -21,9 +21,9 @@ def main():
     validate_ticket_ids(df)
     validate_priorities(df)
     print("Data validation passed!")
-    print("Incident types:", df["incident_type"].unique())
-    print("Categories:", df["category"].unique())
-    print("Environments:", df["environment"].unique())
+    # print("Incident types:", df["incident_type"].unique())
+    # print("Categories:", df["category"].unique())
+    # print("Environments:", df["environment"].unique())
     validate_tickets(df)
 
 

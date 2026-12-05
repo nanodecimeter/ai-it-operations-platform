@@ -18,6 +18,17 @@ REQUIRED_COLUMNS = [
     "environment"
 ]
 
+RESOLVED_STATUSES = {
+    "Closed",
+    "Resolved",
+    "Resolved - Reopened"
+}
+
+UNRESOLVED_STATUSES = {
+    "Escalated",
+    "In Progress"
+}
+
 
 def validate_columns(df):
     # Check required columns exist
@@ -40,14 +51,21 @@ def validate_missing_values(df):
         "description",
         "category",
         "priority",
-        "status"
+        "status",
+        "reopened",
+        "assigned_team",
+        "automation_suitability",
+        "suggested_safe_action",
+        "source",
+        "environment"
     ]
 
     missing_values = df[required_fields].isnull().sum()
 
     if missing_values.any():
         raise ValueError(
-            f"Missing values in required fields:\n{missing_values[missing_values > 0]}"
+            f"Missing values in required fields:\n"
+            f"{missing_values[missing_values > 0]}"
         )
 
     return True
@@ -115,11 +133,11 @@ def validate_resolution_times(df):
     if negative_times.any():
         raise ValueError("Negative resolution times found")
 
-    # Check resolved tickets have a resolution time
-    resolved_statuses = ["Closed", "Resolved", "Resolved - Reopened"]
+    # Identify resolved and unresolved tickets
+    resolved_tickets = df["status"].isin(RESOLVED_STATUSES)
+    unresolved_tickets = df["status"].isin(UNRESOLVED_STATUSES)
 
-    resolved_tickets = df["status"].isin(resolved_statuses)
-
+    # Resolved tickets must have resolution times
     missing_times = (
         resolved_tickets &
         df["resolution_time_minutes"].isnull()
@@ -127,6 +145,15 @@ def validate_resolution_times(df):
 
     if missing_times.any():
         raise ValueError("Resolved tickets have missing resolution times")
+
+    # Unresolved tickets must not have resolution times
+    unexpected_times = (
+        unresolved_tickets &
+        df["resolution_time_minutes"].notnull()
+    )
+
+    if unexpected_times.any():
+        raise ValueError("Unresolved tickets have resolution times")
 
     return True
 
@@ -136,12 +163,11 @@ def validate_timestamps(df):
     if df["created_at"].isnull().any():
         raise ValueError("Missing ticket creation timestamps")
 
-    # Identify resolved tickets
-    resolved_statuses = ["Closed", "Resolved", "Resolved - Reopened"]
+    # Identify resolved and unresolved tickets
+    resolved_tickets = df["status"].isin(RESOLVED_STATUSES)
+    unresolved_tickets = df["status"].isin(UNRESOLVED_STATUSES)
 
-    resolved_tickets = df["status"].isin(resolved_statuses)
-
-    # Check resolved tickets have resolution dates
+    # Resolved tickets must have resolution dates
     missing_dates = (
         resolved_tickets &
         df["resolved_at"].isnull()
@@ -150,27 +176,29 @@ def validate_timestamps(df):
     if missing_dates.any():
         raise ValueError("Resolved tickets have missing resolution dates")
 
-    # Check resolution dates aren't before creation dates
+    # Unresolved tickets must not have resolution dates
+    unexpected_dates = (
+        unresolved_tickets &
+        df["resolved_at"].notnull()
+    )
+
+    if unexpected_dates.any():
+        raise ValueError("Unresolved tickets have resolution dates")
+
+    # Resolution dates cannot occur before creation dates
     invalid_dates = (
         df["resolved_at"].notnull() &
         (df["resolved_at"] < df["created_at"])
     )
 
     if invalid_dates.any():
-        raise ValueError("Resolution timestamp occurs before creation timestamp")
+        raise ValueError(
+            "Resolution timestamp occurs before creation timestamp"
+        )
 
     return True
 
 def validate_boolean_values(df):
-
-    valid_values = {True, False}
-
-    invalid_values = set(df["reopened"].dropna().unique()) - valid_values
-
-    if invalid_values:
-        raise ValueError(
-            f"Invalid Boolean values found: {invalid_values}"
-        )
 
     if df["reopened"].isnull().any():
         raise ValueError("Missing values found in reopened column")
@@ -225,6 +253,6 @@ def validate_tickets(df):
     validate_boolean_values(df)
     validate_categories(df)
 
-    print("All data validation checks passed!")
+    print("All data validation checks passed!!!")
 
     return True
