@@ -2,3 +2,4 @@
 .DS_Store
 .env
 support_tickets.csv
+__pycache__/
