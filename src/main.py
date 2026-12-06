@@ -5,7 +5,8 @@ from database.connection import create_db_engine
 from database.load_data import save_to_database
 from analytics.incident_analysis import (
     load_support_tickets,
-    get_incident_frequency
+    get_incident_frequency,
+    get_resolution_time_analysis
 )
 
 def main():
@@ -45,7 +46,14 @@ def main():
 
         frequency = get_incident_frequency(df)
 
+        print("\nIncident Frequency Analysis:")
+
         print(frequency)
+
+        resolution_analysis = get_resolution_time_analysis(df)
+
+        print("\nResolution Time Analysis:")
+        print(resolution_analysis)
     finally:
         engine.dispose()
 
