@@ -70,3 +70,41 @@ def get_resolution_time_analysis(df):
 
     return resolution_time_analysis
 
+
+def get_reopened_analysis(df):
+
+    """
+    Analyse how frequently each incident type is reopened.
+    Calculate total tickets, reopened tickets, and reopen rate.
+    """
+
+    reopened_analysis = (
+        df.groupby("incident_type")
+        .agg(
+            total_ticket_count=("ticket_id", "count"),
+            reopened_ticket_count=("reopened", "sum")
+        )
+        .reset_index()
+    )
+
+    # Calculate reopen percentage
+    reopened_analysis["reopen_rate"] = (
+        reopened_analysis["reopened_ticket_count"]
+        / reopened_analysis["total_ticket_count"]
+        * 100
+    )
+
+    # Round percentage to 2 decimal places
+    reopened_analysis["reopen_rate"] = (
+        reopened_analysis["reopen_rate"].round(2)
+    )
+
+    # Sort by reopen rate, highest first
+    reopened_analysis = reopened_analysis.sort_values(
+        by="reopen_rate",
+        ascending=False
+    )
+
+    return reopened_analysis
+
+

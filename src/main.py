@@ -6,7 +6,8 @@ from database.load_data import save_to_database
 from analytics.incident_analysis import (
     load_support_tickets,
     get_incident_frequency,
-    get_resolution_time_analysis
+    get_resolution_time_analysis,
+    get_reopened_analysis
 )
 
 def main():
@@ -54,6 +55,10 @@ def main():
 
         print("\nResolution Time Analysis:")
         print(resolution_analysis)
+
+        reopened_analysis = get_reopened_analysis(df)
+        print("\n Reopened Analysis")
+        print(reopened_analysis)
     finally:
         engine.dispose()
 
